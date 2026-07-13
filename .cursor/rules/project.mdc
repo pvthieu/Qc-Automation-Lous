@@ -34,4 +34,5 @@ data/                    # Runtime: specs, templates, jobs, reports
 - Prefer editing existing modules; keep locust generation in `locust_runner`
 - Jobs are in-memory + files under `data/jobs/{id}/`
 - UI talks only to `/api/*`; no Locust web UI exposure to users
-- Do not commit secrets; auth tokens live in template/runtime only
+- Do not commit secrets; use `.env` for `QC_USERNAME` / `QC_PASSWORD` / `QC_SECRET_KEY`
+- Docker: `Dockerfile` + `docker-compose.yml` (qc-app:8080, demo-api:9000)

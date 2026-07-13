@@ -49,6 +49,28 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
+### File `.env` (username / password)
+
+```powershell
+copy .env.example .env
+```
+
+Chỉnh trong `.env`:
+
+```env
+QC_USERNAME=admin
+QC_PASSWORD=changeme
+QC_SECRET_KEY=change-this-to-a-long-random-string
+```
+
+| Biến | Ý nghĩa |
+|------|---------|
+| `QC_USERNAME` | User đăng nhập UI/API |
+| `QC_PASSWORD` | Mật khẩu |
+| `QC_SECRET_KEY` | Ký cookie session (đổi khi deploy) |
+
+`.env` đã nằm trong `.gitignore` — không commit mật khẩu thật.
+
 > Luôn activate `.venv` trước khi chạy lệnh Python / uvicorn.
 
 Đặt `PYTHONPATH` về root project (Windows PowerShell):
@@ -85,7 +107,34 @@ $env:PYTHONPATH = (Get-Location).Path
 uvicorn app.main:app --reload --host 127.0.0.1 --port 8080
 ```
 
-Mở UI: **http://127.0.0.1:8080**
+Mở UI: **http://127.0.0.1:8080** → trang **Login** (`QC_USERNAME` / `QC_PASSWORD` trong `.env`).
+
+---
+
+## 3b. Chạy bằng Docker Compose
+
+Cần Docker Desktop / Docker Engine + Compose.
+
+```powershell
+# Tạo .env nếu chưa có
+copy .env.example .env
+
+docker compose up --build -d
+```
+
+| Service | URL |
+|---------|-----|
+| QC-app | http://localhost:8080 (login bằng `.env`) |
+| Demo API | http://localhost:9000/docs |
+
+Trong UI Tab 2, Host nên đặt: `http://demo-api:9000` nếu QC-app gọi demo từ **trong** Docker network; từ trình duyệt máy host dùng `http://127.0.0.1:9000` (Locust chạy trong container `qc-app` thì Host phải là `http://demo-api:9000`).
+
+```powershell
+docker compose logs -f qc-app
+docker compose down
+```
+
+Data job/scenario gắn volume `qc-data`.
 
 ---
 
@@ -299,6 +348,9 @@ Base: `http://127.0.0.1:8080`
 
 | Method | Path | Mục đích |
 |--------|------|----------|
+| `POST` | `/api/auth/login` | Đăng nhập (set cookie) |
+| `POST` | `/api/auth/logout` | Đăng xuất |
+| `GET` | `/api/auth/me` | Trạng thái session |
 | `POST` | `/api/openapi/import` | Upload OpenAPI (`multipart` field `file`) |
 | `POST` | `/api/templates/import` | Upload template JSON |
 | `GET` | `/api/scenarios` | Danh sách scenario đã import |

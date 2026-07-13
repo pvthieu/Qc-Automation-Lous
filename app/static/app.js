@@ -14,6 +14,32 @@
   const COLORS = { rps: "#2dd4bf", lat: "#f59e0b", users: "#38bdf8" };
   const $ = (id) => document.getElementById(id);
 
+  async function api(url, options = {}) {
+    const opts = { credentials: "same-origin", ...options };
+    const headers = { ...(options.headers || {}) };
+    if (opts.body && typeof opts.body === "string" && !headers["Content-Type"]) {
+      headers["Content-Type"] = "application/json";
+    }
+    opts.headers = headers;
+    const res = await fetch(url, opts);
+    if (res.status === 401) {
+      location.href = "/login";
+      throw new Error("Unauthorized");
+    }
+    return res;
+  }
+
+  async function ensureAuth() {
+    const res = await fetch("/api/auth/me", { credentials: "same-origin" });
+    const data = await res.json();
+    if (!data.authenticated) {
+      location.href = "/login";
+      return false;
+    }
+    $("userChip").textContent = data.username || "user";
+    return true;
+  }
+
   function setConnection(mode, label) {
     const el = $("connectionStatus");
     el.className = `top-status ${mode}`;
@@ -241,7 +267,7 @@
     const select = $("scenarioSelect");
     const rows = state.scenarios;
     if (!rows.length) {
-      box.innerHTML = `<div class="empty-block">Chưa có file. Import OpenAPI hoặc template để bắt đầu.</div>`;
+      box.innerHTML = `<div class="empty-block">Chưa có file. Import OpenAPI để bắt đầu.</div>`;
       select.innerHTML = `<option value="">— Chọn scenario —</option>`;
       return;
     }
@@ -279,7 +305,7 @@
   }
 
   async function refreshScenarios() {
-    const res = await fetch("/api/scenarios");
+    const res = await api("/api/scenarios");
     state.scenarios = res.ok ? await res.json() : [];
     renderImportList();
   }
@@ -295,7 +321,7 @@
       return;
     }
     $("scenarioSelect").value = id;
-    const res = await fetch(`/api/scenarios/${id}/template`);
+    const res = await api(`/api/scenarios/${id}/template`);
     if (!res.ok) return alert("Không tải được scenario.");
     const template = await res.json();
     state.scenarioId = id;
@@ -405,7 +431,7 @@
         setConnection("", "Polling Locust CSV");
         state.pollTimer = setInterval(async () => {
           try {
-            const res = await fetch(`/api/tests/${jobId}/metrics`);
+            const res = await api(`/api/tests/${jobId}/metrics`);
             if (res.ok) updateDashboard(await res.json());
           } catch (_) {}
         }, 1500);
@@ -433,25 +459,11 @@
     if (!file) return alert("Chọn file OpenAPI trước.");
     const fd = new FormData();
     fd.append("file", file);
-    const res = await fetch("/api/openapi/import", { method: "POST", body: fd });
+    const res = await api("/api/openapi/import", { method: "POST", body: fd });
     const data = await res.json();
     if (!res.ok) return alert(data.detail || "Import failed");
     $("importFlash").textContent =
       `Đã import OpenAPI: ${file.name} · ${data.endpoint_count} endpoints · id ${data.scenario_id.slice(0, 8)}…`;
-    await refreshScenarios();
-    state.scenarioId = data.scenario_id;
-  });
-
-  $("btnImportTemplate").addEventListener("click", async () => {
-    const file = $("templateFile").files?.[0];
-    if (!file) return alert("Chọn file template trước.");
-    const fd = new FormData();
-    fd.append("file", file);
-    const res = await fetch("/api/templates/import", { method: "POST", body: fd });
-    const data = await res.json();
-    if (!res.ok) return alert(data.detail || "Template import failed");
-    $("importFlash").textContent =
-      `Đã import template: ${file.name} · ${data.enabled_count}/${data.endpoint_count} enabled`;
     await refreshScenarios();
     state.scenarioId = data.scenario_id;
   });
@@ -489,9 +501,8 @@
     $("btnStop").disabled = false;
     $("btnReport").style.display = "none";
     setConnection("live", "Starting Locust…");
-    const res = await fetch("/api/tests/run", {
+    const res = await api("/api/tests/run", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ scenario_id: state.scenarioId, template }),
     });
     const data = await res.json();
@@ -507,13 +518,21 @@
 
   $("btnStop").addEventListener("click", async () => {
     if (!state.jobId) return;
-    await fetch(`/api/tests/${state.jobId}/stop`, { method: "POST" });
+    await api(`/api/tests/${state.jobId}/stop`, { method: "POST" });
     $("btnStop").disabled = true;
+  });
+
+  $("btnLogout").addEventListener("click", async () => {
+    await api("/api/auth/logout", { method: "POST" });
+    location.href = "/login";
   });
 
   window.addEventListener("resize", redrawCharts);
 
-  updateLoadMeter();
-  redrawCharts();
-  refreshScenarios();
+  (async () => {
+    if (!(await ensureAuth())) return;
+    updateLoadMeter();
+    redrawCharts();
+    refreshScenarios();
+  })();
 })();

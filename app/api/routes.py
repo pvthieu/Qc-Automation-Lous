@@ -17,6 +17,7 @@ from app.services.job_store import store
 from app.services.locust_runner import build_metrics_snapshot, start_job, stop_job
 from app.services.openapi_parser import parse_openapi
 from app.services.template_export import build_template
+from app.auth import get_username_from_request
 
 router = APIRouter(prefix="/api")
 
@@ -204,6 +205,11 @@ async def get_report(job_id: str) -> FileResponse:
 
 @router.websocket("/tests/{job_id}/ws")
 async def metrics_ws(websocket: WebSocket, job_id: str) -> None:
+    # Cookie is available on the handshake request
+    user = get_username_from_request(websocket)
+    if not user:
+        await websocket.close(code=4401)
+        return
     job = store.get_job(job_id)
     if not job:
         await websocket.close(code=4404)
@@ -214,7 +220,6 @@ async def metrics_ws(websocket: WebSocket, job_id: str) -> None:
         snapshot = build_metrics_snapshot(job)
         await websocket.send_json(snapshot.model_dump(mode="json"))
         while True:
-            # Keep alive; server pushes metrics from monitor loop
             await websocket.receive_text()
     except WebSocketDisconnect:
         pass

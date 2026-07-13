@@ -1,0 +1,41 @@
+services:
+  demo-api:
+    build: .
+    container_name: qc-demo-api
+    command: ["uvicorn", "demo_api.main:app", "--host", "0.0.0.0", "--port", "9000"]
+    ports:
+      - "9000:9000"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:9000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  qc-app:
+    build: .
+    container_name: qc-app
+    env_file:
+      - .env
+    environment:
+      # Inside Docker, point default load host at demo-api service name if needed in UI manually
+      QC_USERNAME: ${QC_USERNAME:-admin}
+      QC_PASSWORD: ${QC_PASSWORD:-changeme}
+      QC_SECRET_KEY: ${QC_SECRET_KEY:-qc-app-dev-secret-change-me}
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8080"]
+    ports:
+      - "8080:8080"
+    volumes:
+      - qc-data:/app/data
+    depends_on:
+      demo-api:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:8080/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  qc-data:

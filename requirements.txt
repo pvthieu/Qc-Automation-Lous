@@ -2,9 +2,12 @@ fastapi
 uvicorn[standard]
 python-multipart
 pydantic
+pydantic-settings
+python-dotenv
 aiofiles
 websockets
 httpx
 openapi-spec-validator
 pyyaml
 locust
+itsdangerous

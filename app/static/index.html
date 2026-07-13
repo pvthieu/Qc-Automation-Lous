@@ -25,7 +25,9 @@
       </div>
     </div>
     <div class="top-right">
+      <span class="chip" id="userChip">—</span>
       <span class="chip">Data: Locust CSV</span>
+      <button type="button" class="btn tiny" id="btnLogout">Logout</button>
       <div class="top-status" id="connectionStatus">
         <span class="dot"></span>
         <span>Idle</span>
@@ -43,7 +45,7 @@
     <section class="panel tab-panel" id="tabImport" data-panel="import">
       <div class="panel-head">
         <h2>Import</h2>
-        <p class="panel-desc">Upload OpenAPI hoặc template JSON. File đã import hiện trong danh sách bên dưới.</p>
+        <p class="panel-desc">Upload file OpenAPI. File đã import hiện trong danh sách bên dưới.</p>
       </div>
 
       <div class="field">
@@ -54,14 +56,6 @@
         </div>
       </div>
 
-      <div class="field">
-        <label>Hoặc template QC đã điền</label>
-        <div class="row">
-          <input type="file" id="templateFile" accept=".json,application/json" />
-          <button type="button" class="btn ghost" id="btnImportTemplate">Import template</button>
-        </div>
-      </div>
-
       <div class="meta" id="importFlash">Chưa import file nào trong phiên này.</div>
 
       <div class="list-head">
@@ -69,7 +63,7 @@
         <button type="button" class="btn tiny" id="btnRefreshList">Refresh</button>
       </div>
       <div class="import-list" id="importList">
-        <div class="empty-block">Chưa có file. Import OpenAPI hoặc template để bắt đầu.</div>
+        <div class="empty-block">Chưa có file. Import OpenAPI để bắt đầu.</div>
       </div>
     </section>
 

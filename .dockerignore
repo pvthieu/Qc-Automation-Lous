@@ -1,0 +1,11 @@
+# Ignore build context bloat
+.venv
+venv
+__pycache__
+*.pyc
+.git
+data/jobs
+data/specs
+data/templates
+*.log
+.pytest_cache

@@ -9,3 +9,4 @@ data/templates/
 data/scenarios_index.json
 *.log
 .DS_Store
+.env

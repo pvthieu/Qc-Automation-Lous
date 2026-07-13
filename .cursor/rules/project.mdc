@@ -1,0 +1,37 @@
+---
+description: QC-app architecture and conventions — read first to avoid re-exploring
+alwaysApply: true
+---
+
+# QC-app (Locust + FastAPI)
+
+Load/QC tool: import OpenAPI → build scenario → run Locust → live metrics UI.
+
+## Layout
+
+```
+app/main.py              # QC control plane + UI (port 8080)
+app/api/routes.py        # HTTP/WebSocket endpoints
+app/api/schemas.py       # Pydantic request/response models
+app/services/...         # openapi, template, locust, jobs
+app/static/              # Monitor UI
+demo_api/main.py         # Target FastAPI to load-test (port 9000)
+samples/                 # demo.openapi.json + demo.template.json
+data/                    # Runtime: specs, templates, jobs, reports
+```
+
+## Flow
+
+1. `POST /api/openapi/import` → parse paths → store scenario
+2. `GET /api/templates/export` → download fillable JSON template
+3. `POST /api/templates/import` → apply filled template
+4. `POST /api/tests/run` → spawn Locust headless → job_id
+5. `WS /api/tests/{job_id}/ws` → realtime metrics
+6. Stop / report via REST
+
+## Conventions
+
+- Prefer editing existing modules; keep locust generation in `locust_runner`
+- Jobs are in-memory + files under `data/jobs/{id}/`
+- UI talks only to `/api/*`; no Locust web UI exposure to users
+- Do not commit secrets; auth tokens live in template/runtime only

@@ -1,0 +1,14 @@
+---
+description: Monitor UI conventions for realtime QC dashboard
+globs: app/static/**/*
+alwaysApply: false
+---
+
+# UI
+
+- Single page: setup (import/template/token pool) + live Locust dashboard
+- Realtime via WebSocket `/api/tests/{job_id}/ws`; fallback poll GET metrics
+- Charts/KPIs must come from Locust CSV (`stats.csv`, `stats_history.csv`) — never fake series
+- Users = Locust concurrent VUs (load); `auth.tokens[]` = identity pool (1 token/user, round-robin)
+- Visual: dark teal industrial, Syne + Manrope + JetBrains Mono; avoid purple/cream AI defaults
+- Keep CSS/JS in `app/static/`; no build step for MVP

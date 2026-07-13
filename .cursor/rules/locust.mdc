@@ -1,0 +1,15 @@
+---
+description: Locust generation and metrics parsing conventions
+globs: app/services/locust*.py,data/jobs/**/*
+alwaysApply: false
+---
+
+# Locust
+
+- One `HttpUser` class; tasks from enabled template endpoints with `weight`
+- Prefer `catch_response=True` for status assertions when `expected_status` set
+- Never hardcode target host in locustfile — use `--host` / env from runner
+- Stats source of truth: `{prefix}_stats.csv` + `{prefix}_stats_history.csv`
+- Aggregate metrics keys: rps, fail_ratio, p50, p95, p99, current_users, total_requests
+
+Do not expose Locust master web UI on public ports; FastAPI owns the UX.

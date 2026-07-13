@@ -1,0 +1,24 @@
+---
+description: FastAPI backend patterns for QC-app API and services
+globs: app/**/*.py
+alwaysApply: false
+---
+
+# Backend
+
+- Routers in `app/api/routes/`; business logic in `app/services/`
+- Schemas in `app/api/schemas.py` — do not duplicate models in routes
+- Async route handlers; blocking Locust I/O via `asyncio.to_thread` or subprocess
+- Job lifecycle: `pending → running → completed|failed|stopped`
+- Errors: raise `HTTPException` with clear `detail`; never leak stack traces to clients
+
+## Locust runs
+
+- Generate `locustfile.py` per job under `data/jobs/{id}/`
+- Run headless: `-u` users, `-r` spawn_rate, `-t` run_time, `--csv`, `--html`
+- Parse Locust CSV stats for metrics; push snapshots to WebSocket subscribers
+
+## OpenAPI / template
+
+- Parser must tolerate OpenAPI 3.x; skip unsupported ops with warnings
+- Template JSON is the editable contract: host, auth, users, endpoints weights/overrides

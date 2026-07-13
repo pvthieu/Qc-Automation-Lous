@@ -1,0 +1,24 @@
+---
+description: Keep agent edits small — map files to features to save tokens
+alwaysApply: true
+---
+
+# Token map (edit only what you need)
+
+| Feature | Files |
+|---------|-------|
+| OpenAPI parse | `app/services/openapi_parser.py` |
+| Template export/import | `app/services/template_export.py`, `app/api/routes.py` |
+| Locust generate/run/metrics | `app/services/locust_runner.py` |
+| Job state | `app/services/job_store.py` |
+| API schemas | `app/api/schemas.py` |
+| HTTP/WS routes | `app/api/routes.py` |
+| App entry | `app/main.py` |
+| UI | `app/static/index.html`, `styles.css`, `app.js` |
+| Sample spec / template | `samples/demo.openapi.json`, `samples/demo.template.json` |
+| Target demo API | `demo_api/main.py` (port 9000) |
+| Regen template | `scripts/gen_demo_template.py` |
+
+Do not rewrite whole modules for small changes. Prefer patching the listed file.
+Locust exit 0/1 = completed (1 means request failures existed); other codes = failed.
+QC-app (`app/`) load-tests target (`demo_api/`) — keep them separate.

@@ -13,14 +13,11 @@ RUN apt-get update \
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
+COPY run_locust.py .
+COPY apis.json .
 COPY app ./app
-COPY demo_api ./demo_api
-COPY samples ./samples
-COPY scripts ./scripts
 
-RUN mkdir -p /app/data/specs /app/data/templates /app/data/jobs
+EXPOSE 8080 8089 9000
 
-EXPOSE 8080 9000
-
-# Default: QC-app. Override command in compose for demo_api.
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8080"]
+# Default: Locust runner (override in compose)
+CMD ["python", "run_locust.py"]

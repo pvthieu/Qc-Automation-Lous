@@ -12,13 +12,42 @@ services:
       timeout: 5s
       retries: 5
 
-  qc-app:
+  locust:
     build: .
-    container_name: qc-app
+    container_name: qc-locust
     env_file:
       - .env
     environment:
-      # Inside Docker, point default load host at demo-api service name if needed in UI manually
+      # Inside Docker network, call demo-api by service name
+      HOST: ${HOST:-http://demo-api:9000}
+      TOKEN: ${TOKEN:-}
+      USERS: ${USERS:-10}
+      SPAWN_RATE: ${SPAWN_RATE:-2}
+      RUN_TIME: ${RUN_TIME:-60}
+      PORT: ${PORT:-8089}
+      HEADLESS: ${HEADLESS:-false}
+      WAIT_TIME_MIN: ${WAIT_TIME_MIN:-0.5}
+      WAIT_TIME_MAX: ${WAIT_TIME_MAX:-1.5}
+      APIS_FILE: ${APIS_FILE:-apis.json}
+    command: ["python", "run_locust.py"]
+    ports:
+      - "8089:8089"
+    volumes:
+      # Edit APIs on host without rebuild
+      - ./apis.json:/app/apis.json:ro
+    depends_on:
+      demo-api:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # Optional: FastAPI QC UI (import OpenAPI, monitor)
+  qc-app:
+    build: .
+    container_name: qc-app
+    profiles: ["ui"]
+    env_file:
+      - .env
+    environment:
       QC_USERNAME: ${QC_USERNAME:-admin}
       QC_PASSWORD: ${QC_PASSWORD:-changeme}
       QC_SECRET_KEY: ${QC_SECRET_KEY:-qc-app-dev-secret-change-me}

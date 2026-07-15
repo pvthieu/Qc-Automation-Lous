@@ -5,34 +5,24 @@ alwaysApply: true
 
 # QC-app (Locust + FastAPI)
 
-Load/QC tool: import OpenAPI → build scenario → run Locust → live metrics UI.
+Primary load path: `run_locust.py` + `apis.json` + `.env` (HOST/USERS/PORT).
+
+Optional: QC-app UI (`app/`) import OpenAPI; `demo_api/` target on :9000.
 
 ## Layout
 
 ```
-app/main.py              # QC control plane + UI (port 8080)
-app/api/routes.py        # HTTP/WebSocket endpoints
-app/api/schemas.py       # Pydantic request/response models
-app/services/...         # openapi, template, locust, jobs
-app/static/              # Monitor UI
-demo_api/main.py         # Target FastAPI to load-test (port 9000)
-samples/                 # demo.openapi.json + demo.template.json
-data/                    # Runtime: specs, templates, jobs, reports
+run_locust.py            # Locust runner (do NOT name file locust.py)
+apis.json                # API defs: method, path, headers, params, body
+.env                     # HOST, USERS, PORT, TOKEN, APIS_FILE
+demo_api/main.py         # Target FastAPI (:9000)
+app/                     # Optional QC UI (:8080)
+Dockerfile / compose     # demo-api + locust (+ qc-app profile ui)
 ```
-
-## Flow
-
-1. `POST /api/openapi/import` → parse paths → store scenario
-2. `GET /api/templates/export` → download fillable JSON template
-3. `POST /api/templates/import` → apply filled template
-4. `POST /api/tests/run` → spawn Locust headless → job_id
-5. `WS /api/tests/{job_id}/ws` → realtime metrics
-6. Stop / report via REST
 
 ## Conventions
 
-- Prefer editing existing modules; keep locust generation in `locust_runner`
-- Jobs are in-memory + files under `data/jobs/{id}/`
-- UI talks only to `/api/*`; no Locust web UI exposure to users
-- Do not commit secrets; use `.env` for `QC_USERNAME` / `QC_PASSWORD` / `QC_SECRET_KEY`
-- Docker: `Dockerfile` + `docker-compose.yml` (qc-app:8080, demo-api:9000)
+- Edit `apis.json` / `.env` for load tests; avoid rewriting runner unless needed
+- Docker locust uses `HOST=http://demo-api:9000`
+- Do not commit secrets (`.env` gitignored)
+

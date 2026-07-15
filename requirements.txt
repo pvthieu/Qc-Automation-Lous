@@ -1,3 +1,8 @@
+# Locust runner + optional QC-app / demo target
+locust
+gevent
+
+# QC-app (FastAPI control plane) + demo_api
 fastapi
 uvicorn[standard]
 python-multipart
@@ -9,5 +14,4 @@ websockets
 httpx
 openapi-spec-validator
 pyyaml
-locust
 itsdangerous

@@ -1,0 +1,77 @@
+{
+  "apis": [
+    {
+      "name": "Health",
+      "method": "GET",
+      "path": "/health",
+      "enabled": true,
+      "weight": 5,
+      "headers": {},
+      "params": {},
+      "path_params": {},
+      "body": null,
+      "expected_status": 200
+    },
+    {
+      "name": "List products",
+      "method": "GET",
+      "path": "/products",
+      "enabled": true,
+      "weight": 5,
+      "headers": {},
+      "params": {
+        "page": 1,
+        "page_size": 10
+      },
+      "path_params": {},
+      "body": null,
+      "expected_status": 200
+    },
+    {
+      "name": "Get product",
+      "method": "GET",
+      "path": "/products/{product_id}",
+      "enabled": true,
+      "weight": 3,
+      "headers": {},
+      "params": {},
+      "path_params": {
+        "product_id": "p-001"
+      },
+      "body": null,
+      "expected_status": 200
+    },
+    {
+      "name": "Echo POST",
+      "method": "POST",
+      "path": "/post",
+      "enabled": true,
+      "weight": 2,
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "params": {},
+      "path_params": {},
+      "body": {
+        "name": "widget",
+        "qty": 2
+      },
+      "expected_status": 200
+    },
+    {
+      "name": "Login",
+      "method": "POST",
+      "path": "/auth/login",
+      "enabled": false,
+      "weight": 1,
+      "headers": {},
+      "params": {},
+      "path_params": {},
+      "body": {
+        "username": "demo",
+        "password": "demo123"
+      },
+      "expected_status": 200
+    }
+  ]
+}
